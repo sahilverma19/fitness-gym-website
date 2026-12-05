@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Member Attendance - Fitness Gym</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button onclick="goBackSmart()" title="Back" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> <span class="hidden sm:inline">Back</span>
+        </button>
+        <div class="bg-emerald-500/10 border border-emerald-500/30 p-2 rounded-xl text-emerald-400">
+          <i data-lucide="dumbbell" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-white">FITNESS <span class="text-emerald-400">GYM</span></h1>
+          <p class="text-[11px] text-slate-400 -mt-0.5 hidden sm:block">Member Attendance Portal</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span id="liveClock" class="text-[11px] sm:text-xs font-mono bg-slate-800 px-2.5 py-1.5 rounded-lg text-slate-300 border border-slate-700"></span>
+        <button onclick="logout()" class="flex items-center gap-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3 py-2 rounded-xl text-xs font-semibold transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-8 space-y-6">
+    
+    <!-- Profile & Check-In/Out Controls -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
+      <div class="flex items-center gap-4">
+        <img id="mProfilePhoto" src="" alt="Member Photo" class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl object-cover border-2 border-emerald-500/60 bg-slate-950 shrink-0" />
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">Active Member</span>
+          <h2 id="mWelcomeName" class="text-xl sm:text-2xl font-bold text-white mt-1.5">Welcome</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Member ID: <span id="mDisplayId" class="font-mono text-slate-200">--</span> • Today: <span id="mTodayDate" class="text-slate-200">--</span></p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <button id="btnCheckIn" onclick="markInTime()" class="flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold px-5 py-3 rounded-xl text-sm transition">
+          <i data-lucide="log-in" class="w-4 h-4"></i> Mark In-Time
+        </button>
+        <button id="btnCheckOut" onclick="markOutTime()" class="flex items-center gap-2 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold px-5 py-3 rounded-xl text-sm transition">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Mark Out-Time
+        </button>
+      </div>
+    </div>
+
+    <!-- Today's Status -->
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+        <p class="text-xs text-slate-400">Today's In-Time</p>
+        <p id="mTodayIn" class="text-xl font-bold text-emerald-400 mt-1">--:--</p>
+      </div>
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+        <p class="text-xs text-slate-400">Today's Out-Time <span class="text-[10px] text-slate-500">(Auto after 3h)</span></p>
+        <p id="mTodayOut" class="text-xl font-bold text-amber-400 mt-1">--:--</p>
+      </div>
+      <div class="bg-slate-950 p-4 rounded-xl border border-slate-800/80">
+        <p class="text-xs text-slate-400">Workout Duration</p>
+        <p id="mTodayDuration" class="text-xl font-bold text-white mt-1">--</p>
+      </div>
+    </div>
+
+    <!-- Who Is In The Gym Right Now -->
+    <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-6">
+      <div class="flex items-center justify-between flex-wrap gap-2 mb-4">
+        <div class="flex items-center gap-2.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+          <div>
+            <h3 class="font-bold text-white text-base">Abhi Gym Me Kaun-Kaun Hai (Still in Gym)</h3>
+            <p class="text-xs text-slate-400">Jo members abhi workout kar rahe hain unki live list (3 ghante baad auto out ho jata hai)</p>
+          </div>
+        </div>
+        <span id="liveFloorCountBadge" class="text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-3 py-1 rounded-full">0 Active</span>
+      </div>
+
+      <div id="liveGymMembersGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+    </div>
+
+    <!-- Personal Attendance History -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="font-bold text-white text-base">Aapki Attendance History</h3>
+        <span class="text-xs text-slate-400">Daily 12:00 AM ko naya din reset hota hai</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-950 text-slate-400 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3.5">Date</th>
+              <th class="px-6 py-3.5">In-Time</th>
+              <th class="px-6 py-3.5">Out-Time</th>
+              <th class="px-6 py-3.5">Total Duration</th>
+              <th class="px-6 py-3.5">Status</th>
+            </tr>
+          </thead>
+          <tbody id="memberHistoryTable" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="storage.js?v=10"></script>
+  <script src="member.js?v=10"></script>
+</body>
+</html>
