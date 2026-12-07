@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Panel - Fitness Gym</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col">
+
+  <!-- Navbar -->
+  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <button onclick="goBackSmart()" class="flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-2 rounded-xl text-xs font-semibold">
+          <i data-lucide="arrow-left" class="w-4 h-4"></i> <span class="hidden sm:inline">Back</span>
+        </button>
+        <div class="bg-amber-500/10 border border-amber-500/30 p-2 rounded-xl text-amber-400">
+          <i data-lucide="shield-check" class="w-5 h-5 sm:w-6 sm:h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg text-white">FITNESS GYM <span class="text-amber-400">ADMIN</span></h1>
+          <p class="text-[11px] text-slate-400 -mt-0.5 hidden sm:block">QR Attendance • 100+ Members • Machines • Excel</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span id="liveClock" class="text-[11px] sm:text-xs font-mono bg-slate-800 px-2.5 py-1.5 rounded-lg text-slate-300 border border-slate-700"></span>
+        <button onclick="logout()" class="flex items-center gap-1.5 bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/30 px-3 py-2 rounded-xl text-xs font-semibold">
+          <i data-lucide="log-out" class="w-4 h-4"></i> Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-8 space-y-8">
+
+    <!-- Summary Stats -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+        <p class="text-xs text-slate-400">Total Members (Cap: 100+)</p>
+        <p id="statTotalMembers" class="text-2xl font-extrabold text-white mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+        <p class="text-xs text-slate-400">Present Today</p>
+        <p id="statPresentToday" class="text-2xl font-extrabold text-emerald-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-rose-500/30 p-5 rounded-2xl">
+        <p class="text-xs text-rose-300">Fees Due / Upcoming (≤5 Days)</p>
+        <p id="statDueCount" class="text-2xl font-extrabold text-rose-400 mt-1">0</p>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl">
+        <p class="text-xs text-slate-400">Monthly Fee Value</p>
+        <p id="statTotalRevenue" class="text-2xl font-extrabold text-amber-400 mt-1">₹0</p>
+      </div>
+    </div>
+
+    <!-- Gym Reception QR Code Poster -->
+    <div class="bg-slate-900 border border-emerald-500/40 rounded-2xl p-6 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div class="space-y-2 max-w-xl">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-400 bg-emerald-500/10 px-2.5 py-1 rounded-md border border-emerald-500/20">Official Entrance QR Code</span>
+        <h3 class="font-bold text-white text-xl">Gym Reception Attendance QR Code</h3>
+        <p class="text-xs sm:text-sm text-slate-400">1st Scan = Mark In-Time | 2nd Scan = Mark Out-Time | Backup PIN: <strong class="text-amber-400">2026</strong></p>
+        <button onclick="downloadGymQrPoster()" class="inline-flex items-center gap-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold px-5 py-2.5 rounded-xl text-xs sm:text-sm">
+          <i data-lucide="download" class="w-4 h-4"></i> Download QR Poster (PNG)
+        </button>
+      </div>
+      <div class="bg-white p-4 rounded-2xl shadow-xl text-center shrink-0">
+        <div id="gymQrBox" class="flex items-center justify-center min-w-[170px] min-h-[170px]"></div>
+        <p class="text-[11px] font-black text-slate-900 mt-1.5">FITNESS GYM • SCAN IN / OUT</p>
+      </div>
+    </div>
+
+    <!-- Priority Fee Due Alerts -->
+    <div class="bg-rose-950/30 border border-rose-500/40 rounded-2xl p-5">
+      <h3 class="font-bold text-rose-200 text-base mb-1">Monthly Fees Due / Upcoming Alerts (Priority)</h3>
+      <p class="text-xs text-rose-300/80 mb-4">Jin members ki fees due hai ya agle 5 din me due hone wali hai</p>
+      <div id="dueAlertsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </div>
+
+    <!-- Excel Export -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <h3 class="font-bold text-white text-lg mb-4">Attendance Excel Export (.xlsx)</h3>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-3">
+          <span class="text-xs font-bold uppercase text-emerald-400">Option 1: Single Day Attendance</span>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="date" id="exportDayInput" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            <button onclick="downloadDailyExcel()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm">Day Excel</button>
+          </div>
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-5 space-y-3">
+          <span class="text-xs font-bold uppercase text-amber-400">Option 2: Full Month Attendance</span>
+          <div class="flex flex-col sm:flex-row gap-3">
+            <input type="month" id="exportMonthInput" class="flex-1 bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+            <button onclick="downloadMonthlyExcel()" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm">Month Excel</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add New Member -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6">
+      <h3 class="font-bold text-white text-lg mb-4">Naya Gym Member Add Karein (Photo + ID & Password)</h3>
+      <form onsubmit="addNewMember(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <input type="text" id="newMemberId" required placeholder="Member ID (e.g. GYM105)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="text" id="newMemberPass" required placeholder="Password (e.g. pass123)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="text" id="newMemberName" required placeholder="Full Name" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="tel" id="newMemberPhone" required placeholder="Mobile Number" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="number" id="newMemberFee" required value="1200" placeholder="Fee (₹)" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="date" id="newMemberDueDate" required class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="file" id="newMemberPhoto" accept="image/*" class="sm:col-span-2 bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300" />
+        <div class="sm:col-span-2 lg:col-span-4 flex justify-end">
+          <button type="submit" id="addMemberBtn" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold px-6 py-2.5 rounded-xl text-sm">+ Member Create Karein</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Our Gym Machines & Equipment Manager -->
+    <div class="bg-slate-900 border border-sky-500/40 rounded-2xl p-6 space-y-5">
+      <h3 class="font-bold text-white text-lg">Our Gym Machines & Equipment (Photo + Details Add Karein)</h3>
+      <form onsubmit="addGymEquipment(event)" class="space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <input type="text" id="eqName" required placeholder="Machine Name *" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <input type="text" id="eqCategory" required placeholder="Category / Muscle Group *" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+          <input type="text" id="eqDesc" placeholder="Short Description" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        </div>
+        <div class="bg-slate-950 border-2 border-dashed border-sky-500/40 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4 w-full sm:w-auto">
+            <div class="w-20 h-20 rounded-xl bg-slate-900 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
+              <img id="eqPreviewThumb" src="" alt="Preview" class="hidden w-full h-full object-cover" />
+              <i id="eqPreviewIcon" data-lucide="image-plus" class="w-7 h-7 text-sky-400"></i>
+            </div>
+            <div class="space-y-1.5 flex-1">
+              <p class="text-sm font-bold text-white">Machine Photo Select Karein (Max 15MB) *</p>
+              <input type="file" id="eqPhotoInput" accept="image/*" onchange="previewEquipmentPhoto(event)" class="block w-full text-xs text-slate-300" />
+              <p id="eqFileNameLabel" class="text-[11px] text-slate-400">JPG, PNG ya WEBP photo chunein</p>
+            </div>
+          </div>
+          <button type="submit" id="addEqBtn" class="w-full sm:w-auto bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold px-6 py-3 rounded-xl text-sm shrink-0">+ Machine Save Karein</button>
+        </div>
+        <div id="eqStatusBanner" class="hidden text-xs font-semibold px-4 py-3 rounded-xl border"></div>
+      </form>
+      <div id="adminEquipmentList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2"></div>
+    </div>
+
+    <!-- Home Page Wall of Fame Photos -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+      <h3 class="font-bold text-white text-lg">Home Page Wall of Fame Photos (Add / Remove)</h3>
+      <form onsubmit="addHomeGalleryPhoto(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+        <input type="text" id="galleryTitle" required placeholder="Photo Title / Athlete Name *" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="text" id="gallerySubtitle" placeholder="Subtitle / Achievement" class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none" />
+        <input type="file" id="galleryPhotoInput" accept="image/*" required class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300" />
+        <button type="submit" id="uploadGalleryBtn" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold px-4 py-2.5 rounded-xl text-sm">+ Wall of Fame Add</button>
+      </form>
+      <div id="adminGalleryList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 pt-2"></div>
+    </div>
+
+    <!-- All Members Table -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <h3 class="font-bold text-white text-base">All Gym Members, Photos & Fee Status</h3>
+        <input type="text" id="memberSearchInput" oninput="renderAdminDashboard()" placeholder="Search member..." class="bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white outline-none w-full sm:w-64" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-950 text-slate-400 text-xs uppercase">
+            <tr>
+              <th class="px-5 py-3.5">Member</th>
+              <th class="px-5 py-3.5">ID / Pass</th>
+              <th class="px-5 py-3.5">Fee</th>
+              <th class="px-5 py-3.5">Due Date</th>
+              <th class="px-5 py-3.5">Status</th>
+              <th class="px-5 py-3.5 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="adminMembersTable" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <input type="file" id="hiddenMemberPhotoInput" accept="image/*" class="hidden" onchange="handleMemberPhotoUpdate(event)" />
+
+    <!-- Daily Attendance Logs -->
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <h3 class="font-bold text-white text-base">Daily Attendance Logs</h3>
+        <input type="date" id="adminLogDateFilter" onchange="renderAdminAttendanceTable()" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white outline-none" />
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-slate-950 text-slate-400 text-xs uppercase">
+            <tr>
+              <th class="px-6 py-3.5">Date</th>
+              <th class="px-6 py-3.5">Member</th>
+              <th class="px-6 py-3.5">In-Time</th>
+              <th class="px-6 py-3.5">Out-Time</th>
+              <th class="px-6 py-3.5">Duration</th>
+            </tr>
+          </thead>
+          <tbody id="adminAttendanceTable" class="divide-y divide-slate-800"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+
+  <script src="storage.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

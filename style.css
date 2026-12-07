@@ -1,0 +1,35 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+body {
+  font-family: 'Inter', sans-serif;
+  scroll-behavior: smooth;
+}
+
+.hero-bg {
+  background-image:
+    radial-gradient(circle at top right, rgba(16, 185, 129, 0.14), transparent 45%),
+    radial-gradient(circle at bottom left, rgba(245, 158, 11, 0.08), transparent 45%);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #334155;
+}
+
+#qrReaderBox video {
+  border-radius: 0.75rem !important;
+  object-fit: cover !important;
+}

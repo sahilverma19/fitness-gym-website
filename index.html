@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fitness Gym - Machines, Wall of Fame & Member Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col hero-bg">
+
+  <header class="bg-slate-950/85 border-b border-slate-800/80 sticky top-0 z-40 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 py-3.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="bg-emerald-500/15 border border-emerald-500/40 p-2.5 rounded-xl text-emerald-400">
+          <i data-lucide="dumbbell" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="font-black text-lg sm:text-xl tracking-tight text-white">FITNESS <span class="text-emerald-400">GYM</span></h1>
+          <p class="text-[11px] text-slate-400 -mt-0.5">Strength • Conditioning • QR Attendance</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-5">
+        <a href="#equipmentSection" class="hidden md:inline-block text-xs font-semibold text-slate-300 hover:text-emerald-400">Machines</a>
+        <a href="#gallerySection" class="hidden md:inline-block text-xs font-semibold text-slate-300 hover:text-emerald-400">Wall of Fame</a>
+        <a id="resumeSessionBtn" href="#" class="hidden items-center gap-1.5 text-xs font-bold bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3.5 py-2 rounded-lg">
+          <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> Dashboard
+        </a>
+        <span id="liveClock" class="text-[11px] sm:text-xs font-mono bg-slate-900 px-2.5 py-1.5 rounded-lg text-emerald-400 border border-slate-800"></span>
+      </div>
+    </div>
+  </header>
+
+  <section class="max-w-7xl w-full mx-auto px-4 py-10 lg:py-16 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div class="lg:col-span-7 space-y-6">
+      <div class="inline-flex items-center gap-2 bg-emerald-500/10 border border-emerald-500/30 px-3.5 py-1.5 rounded-full text-xs font-semibold text-emerald-400">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <span>Smart QR Scan Attendance • 3-Hour Auto Check-Out</span>
+      </div>
+
+      <h2 class="text-4xl sm:text-5xl lg:text-6xl font-black text-white leading-tight tracking-tight">
+        Push Your Limits. <br />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-amber-400">Build Pure Strength.</span>
+      </h2>
+
+      <p class="text-slate-400 text-base sm:text-lg max-w-xl leading-relaxed">
+        Gym ke entrance par lage QR Code ko scan karke apna In-Time aur Out-Time mark karein, aur dekhein abhi floor par kaun-kaun workout kar raha hai.
+      </p>
+
+      <div class="grid grid-cols-3 gap-4 pt-2 max-w-lg">
+        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+          <p class="text-2xl font-black text-emerald-400" id="homeActiveCount">0</p>
+          <p class="text-xs text-slate-400 mt-0.5">Abhi Gym Me Hain</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+          <p class="text-2xl font-black text-white">100+</p>
+          <p class="text-xs text-slate-400 mt-0.5">Member Capacity</p>
+        </div>
+        <div class="bg-slate-900/80 border border-slate-800 p-4 rounded-2xl">
+          <p class="text-2xl font-black text-amber-400">5 AM - 10 PM</p>
+          <p class="text-xs text-slate-400 mt-0.5">Open Daily</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="loginCard" class="lg:col-span-5">
+      <div class="bg-slate-900/95 border border-slate-800 rounded-3xl p-6 sm:p-8 shadow-2xl">
+        <div class="text-center mb-6">
+          <h3 class="text-2xl font-extrabold text-white">Member & Admin Login</h3>
+          <p class="text-xs text-slate-400 mt-1">Logout karne tak aapka session active rahega</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 bg-slate-950 p-1.5 rounded-xl border border-slate-800 mb-6">
+          <button id="tabMember" type="button" onclick="switchLoginTab('member')" class="py-2.5 rounded-lg text-sm font-bold bg-emerald-500 text-slate-950">Member Login</button>
+          <button id="tabAdmin" type="button" onclick="switchLoginTab('admin')" class="py-2.5 rounded-lg text-sm font-bold text-slate-400 hover:text-white">Admin Login</button>
+        </div>
+
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label id="idLabel" class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Member ID</label>
+            <input type="text" id="loginId" required placeholder="Admin dwara banaya gaya ID" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+            <input type="password" id="loginPassword" required placeholder="••••••••" class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-4 py-3 text-sm text-white outline-none" />
+          </div>
+          <p id="loginError" class="hidden text-xs text-rose-400 bg-rose-500/10 border border-rose-500/20 px-3 py-2 rounded-lg"></p>
+          <button type="submit" id="loginSubmitBtn" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3.5 rounded-xl text-sm">Login Karein</button>
+        </form>
+
+        <div class="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-400 space-y-1">
+          <p class="font-semibold text-slate-300">Admin Access:</p>
+          <p>• Admin ID: <span class="font-mono text-amber-400">admin</span> / Password: <span class="font-mono text-amber-400">admin123</span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="equipmentSection" class="max-w-7xl w-full mx-auto px-4 py-12 border-t border-slate-800/80">
+    <div class="mb-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-sky-400">Pro Training Gear</span>
+      <h3 class="text-2xl sm:text-3xl font-black text-white mt-1">Our Gym Machines & Equipment</h3>
+    </div>
+    <div id="homeEquipmentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <section id="gallerySection" class="max-w-7xl w-full mx-auto px-4 py-12 border-t border-slate-800/80">
+    <div class="mb-8">
+      <span class="text-xs font-bold uppercase tracking-widest text-amber-400">Inspiration & Transformations</span>
+      <h3 class="text-2xl sm:text-3xl font-black text-white mt-1">Fitness Gym Wall of Fame</h3>
+    </div>
+    <div id="homeGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </section>
+
+  <footer class="border-t border-slate-900 bg-slate-950 py-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+      <p>© 2026 Fitness Gym. All rights reserved.</p>
+      <p>Powered by Smart QR Attendance System</p>
+    </div>
+  </footer>
+
+  <script src="storage.js"></script>
+  <script>
+    let currentRole = 'member';
+    const existingSession = getSession();
+    const isViewingHomeIntentionally = window.location.search.includes('view=home');
+
+    if (existingSession && !isViewingHomeIntentionally) {
+      window.location.replace(existingSession.role === 'admin' ? 'admin.html' : 'member.html');
+    }
+
+    if (existingSession) {
+      const resumeBtn = document.getElementById('resumeSessionBtn');
+      resumeBtn.href = existingSession.role === 'admin' ? 'admin.html' : 'member.html';
+      resumeBtn.classList.remove('hidden');
+      resumeBtn.classList.add('flex');
+    }
+
+    startLiveClock('liveClock', initHomePage);
+    if (window.lucide) lucide.createIcons();
+    window.addEventListener('pageshow', initHomePage);
+    initHomePage();
+
+    async function initHomePage() {
+      try {
+        const today = getTodayISO();
+        const logs = await dbGetAll('attendance');
+        document.getElementById('homeActiveCount').textContent = logs.filter(a => a.date === today && !a.outTime).length;
+
+        const equipmentItems = await dbGetAll('equipment');
+        const eqGrid = document.getElementById('homeEquipmentGrid');
+        eqGrid.innerHTML = equipmentItems.length === 0
+          ? `<p class="text-sm text-slate-500 col-span-full py-8 text-center bg-slate-900/40 rounded-2xl border border-slate-800/60">Abhi koi machine add nahi ki gayi hai.</p>`
+          : [...equipmentItems].reverse().map(eq => `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl flex flex-col">
+              <div class="aspect-[4/3] overflow-hidden bg-slate-950 relative">
+                <img src="${eq.image}" alt="${eq.name}" class="w-full h-full object-cover" />
+                <span class="absolute top-3 left-3 text-[11px] font-bold bg-slate-950/85 text-sky-400 border border-sky-500/30 px-2.5 py-1 rounded-lg">${eq.category}</span>
+              </div>
+              <div class="p-5 flex-1">
+                <h4 class="font-bold text-white text-lg">${eq.name}</h4>
+                <p class="text-xs text-slate-400 mt-1.5">${eq.description || 'Commercial Gym Equipment'}</p>
+              </div>
+            </div>`).join('');
+
+        const galleryItems = await dbGetAll('gallery');
+        const galleryGrid = document.getElementById('homeGalleryGrid');
+        galleryGrid.innerHTML = galleryItems.length === 0
+          ? `<p class="text-sm text-slate-500 col-span-full py-8 text-center bg-slate-900/40 rounded-2xl border border-slate-800/60">Abhi Wall of Fame me koi photo nahi hai.</p>`
+          : [...galleryItems].reverse().map(item => `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+              <div class="aspect-[4/3] overflow-hidden bg-slate-950">
+                <img src="${item.image}" alt="${item.title}" class="w-full h-full object-cover" />
+              </div>
+              <div class="p-4">
+                <h4 class="font-bold text-white text-base">${item.title}</h4>
+                <p class="text-xs text-slate-400 mt-1">${item.subtitle || 'Fitness Gym Athlete'}</p>
+              </div>
+            </div>`).join('');
+      } catch (err) { console.error(err); }
+    }
+
+    function switchLoginTab(role) {
+      currentRole = role;
+      const tabMember = document.getElementById('tabMember');
+      const tabAdmin = document.getElementById('tabAdmin');
+      document.getElementById('loginError').classList.add('hidden');
+      if (role === 'member') {
+        tabMember.className = 'py-2.5 rounded-lg text-sm font-bold bg-emerald-500 text-slate-950';
+        tabAdmin.className = 'py-2.5 rounded-lg text-sm font-bold text-slate-400';
+        document.getElementById('idLabel').textContent = 'Member ID';
+        document.getElementById('loginId').placeholder = 'Admin dwara banaya gaya ID';
+      } else {
+        tabAdmin.className = 'py-2.5 rounded-lg text-sm font-bold bg-amber-500 text-slate-950';
+        tabMember.className = 'py-2.5 rounded-lg text-sm font-bold text-slate-400';
+        document.getElementById('idLabel').textContent = 'Admin ID';
+        document.getElementById('loginId').placeholder = 'admin';
+      }
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const idVal = document.getElementById('loginId').value.trim();
+      const passVal = document.getElementById('loginPassword').value.trim();
+      const errBox = document.getElementById('loginError');
+      errBox.classList.add('hidden');
+      try {
+        if (currentRole === 'admin') {
+          if (idVal.toLowerCase() === ADMIN_CREDS.id && passVal === ADMIN_CREDS.pass) {
+            setSession({ role: 'admin' });
+            window.location.replace('admin.html');
+          } else {
+            errBox.textContent = 'Galat Admin ID ya Password! (admin / admin123)';
+            errBox.classList.remove('hidden');
+          }
+        } else {
+          const members = await dbGetAll('members');
+          const found = members.find(m => m.id.toLowerCase() === idVal.toLowerCase() && m.pass === passVal);
+          if (found) {
+            setSession({ role: 'member', memberId: found.id });
+            window.location.replace('member.html');
+          } else {
+            errBox.textContent = 'Invalid Member ID ya Password!';
+            errBox.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        errBox.textContent = 'Error: ' + err.message;
+        errBox.classList.remove('hidden');
+      }
+    }
+  </script>
+</body>
+</html>
